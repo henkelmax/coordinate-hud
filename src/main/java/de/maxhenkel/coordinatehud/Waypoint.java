@@ -9,6 +9,7 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 
 import javax.annotation.Nullable;
 import java.lang.reflect.Type;
@@ -39,7 +40,7 @@ public class Waypoint {
     }
 
     public static Waypoint create() {
-        return new Waypoint(UUID.randomUUID(), "", System.currentTimeMillis(), DimensionUtils.getCurrentDimension(), Minecraft.getInstance().gameRenderer.getMainCamera().blockPosition(), randomColor(), true);
+        return new Waypoint(UUID.randomUUID(), "", System.currentTimeMillis(), DimensionUtils.getCurrentDimension(), Minecraft.getInstance().gameRenderer.mainCamera().blockPosition(), randomColor(), true);
     }
 
     public UUID getId() {
@@ -95,7 +96,7 @@ public class Waypoint {
     }
 
     public double distanceToCamera() {
-        return Minecraft.getInstance().gameRenderer.getMainCamera().position().distanceTo(pos.getCenter());
+        return Minecraft.getInstance().gameRenderer.mainCamera().position().distanceTo(Vec3.atCenterOf(pos));
     }
 
     public boolean isSameDimension(@Nullable ResourceKey<Level> dimension) {

@@ -11,6 +11,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.phys.Vec3;
 
 import javax.annotation.Nullable;
 import java.text.NumberFormat;
@@ -77,7 +78,7 @@ public class WaypointsScreen extends Screen implements UpdatableScreen {
         addRenderableWidget(waypointList);
 
         addRenderableWidget(Button.builder(CREATE, button -> {
-            minecraft.setScreen(new WaypointScreen(this, null));
+            minecraft.gui.setScreen(new WaypointScreen(this, null));
         }).bounds(width / 2 - 100 - 5, height - FOOTER_SIZE / 2 - 10, 100, 20).build());
 
         addRenderableWidget(Button.builder(BACK, button -> {
@@ -98,7 +99,7 @@ public class WaypointsScreen extends Screen implements UpdatableScreen {
     }
 
     private void back() {
-        minecraft.setScreen(parent);
+        minecraft.gui.setScreen(parent);
     }
 
     @Override
@@ -166,14 +167,14 @@ public class WaypointsScreen extends Screen implements UpdatableScreen {
                 children.add(visible);
 
                 edit = SpriteIconButton.builder(EDIT, button -> {
-                            minecraft.setScreen(new WaypointScreen(WaypointsScreen.this, waypoint));
+                            minecraft.gui.setScreen(new WaypointScreen(WaypointsScreen.this, waypoint));
                         }, true)
                         .width(20)
                         .sprite(EDIT_ICON, 16, 16)
                         .build();
                 children.add(edit);
                 delete = SpriteIconButton.builder(DELETE, button -> {
-                            minecraft.setScreen(new DeleteWaypointScreen(WaypointsScreen.this, waypoint));
+                            minecraft.gui.setScreen(new DeleteWaypointScreen(WaypointsScreen.this, waypoint));
                         }, true)
                         .width(20)
                         .sprite(DELETE_ICON, 16, 16)
@@ -201,7 +202,7 @@ public class WaypointsScreen extends Screen implements UpdatableScreen {
                 Component details;
                 Identifier dimensionLocation = waypoint.getDimension().identifier();
                 if (minecraft.level == null || dimensionLocation.equals(minecraft.level.dimension().identifier())) {
-                    int distanceInBlocks = (int) minecraft.gameRenderer.getMainCamera().position().distanceTo(waypoint.getPos().getCenter());
+                    int distanceInBlocks = (int) minecraft.gameRenderer.mainCamera().position().distanceTo(Vec3.atCenterOf(waypoint.getPos()));
                     details = Component.translatable("message.coordinatehud.distance", NUMBER_FORMAT.format(distanceInBlocks));
                 } else {
                     details = waypoint.translateDimension();

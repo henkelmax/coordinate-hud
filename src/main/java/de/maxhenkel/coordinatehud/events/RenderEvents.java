@@ -9,6 +9,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.SubmitNodeStorage;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.LevelRenderState;
@@ -28,16 +29,16 @@ public class RenderEvents {
     private static final Identifier COLOR_LOCATION = Identifier.fromNamespaceAndPath(CoordinateHUD.MODID, "textures/icons/waypoint_color.png");
     private static final Identifier OVERLAY_LOCATION = Identifier.fromNamespaceAndPath(CoordinateHUD.MODID, "textures/icons/waypoint_overlay.png");
 
-    public static void render(PoseStack stack, LevelRenderState levelRenderState, SubmitNodeStorage submitNodeStorage) {
-        if (mc.options.hideGui) {
+    public static void render(PoseStack stack, LevelRenderState levelRenderState, SubmitNodeCollector submitNodeCollector) {
+        if (mc.gui.hud.isHidden()) {
             return;
         }
         if (CoordinateHUD.CLIENT_CONFIG.hideHud.get()) {
             return;
         }
 
-        Vec3 position = mc.gameRenderer.getMainCamera().position();
-        Camera mainCamera = mc.gameRenderer.getMainCamera();
+        Vec3 position = mc.gameRenderer.mainCamera().position();
+        Camera mainCamera = mc.gameRenderer.mainCamera();
 
         List<Waypoint> activeWaypoints = CoordinateHUD.WAYPOINT_STORE.getActiveWaypoints();
 
@@ -54,29 +55,29 @@ public class RenderEvents {
                 continue;
             }
             stack.pushPose();
-            renderWaypoint(submitNodeStorage, mc, stack, mainCamera, waypoint);
+            renderWaypoint(submitNodeCollector, mc, stack, mainCamera, waypoint);
             stack.popPose();
         }
         stack.popPose();
     }
 
-    public static void renderWaypoint(SubmitNodeStorage storage, Minecraft minecraft, PoseStack stack, Camera mainCamera, Waypoint waypoint) {
+    public static void renderWaypoint(SubmitNodeCollector collector, Minecraft minecraft, PoseStack stack, Camera mainCamera, Waypoint waypoint) {
         Font font = minecraft.font;
-        Vec3 waypointPos = getFakePos(mainCamera, waypoint.getPos().getCenter());
+        Vec3 waypointPos = getFakePos(mainCamera, Vec3.atCenterOf(waypoint.getPos()));
         stack.translate(waypointPos.x, waypointPos.y, waypointPos.z);
         stack.pushPose();
 
         stack.mulPose(Axis.YP.rotationDegrees(180F - mainCamera.yRot()));
         stack.mulPose(Axis.XP.rotationDegrees(-mainCamera.xRot()));
 
-        storage.submitCustomGeometry(stack, RenderTypes.textSeeThrough(COLOR_LOCATION), (pose, vertexConsumer) -> {
+        collector.submitCustomGeometry(stack, RenderTypes.textSeeThrough(COLOR_LOCATION), (pose, vertexConsumer) -> {
             vertex(vertexConsumer, pose, -0.5F, -0.5F, 0F, 0F, 1F, waypoint.getColor(), 0.5F);
             vertex(vertexConsumer, pose, 0.5F, -0.5F, 0F, 1F, 1F, waypoint.getColor(), 0.5F);
             vertex(vertexConsumer, pose, 0.5F, 0.5F, 0F, 1F, 0F, waypoint.getColor(), 0.5F);
             vertex(vertexConsumer, pose, -0.5F, 0.5F, 0F, 0F, 0F, waypoint.getColor(), 0.5F);
         });
 
-        storage.submitCustomGeometry(stack, RenderTypes.textSeeThrough(OVERLAY_LOCATION), (pose, vertexConsumer) -> {
+        collector.submitCustomGeometry(stack, RenderTypes.textSeeThrough(OVERLAY_LOCATION), (pose, vertexConsumer) -> {
             vertex(vertexConsumer, pose, -0.5F, -0.5F, 0F, 0F, 1F, 0xFFFFFF, 0.5F);
             vertex(vertexConsumer, pose, 0.5F, -0.5F, 0F, 1F, 1F, 0xFFFFFF, 0.5F);
             vertex(vertexConsumer, pose, 0.5F, 0.5F, 0F, 1F, 0F, 0xFFFFFF, 0.5F);
@@ -99,14 +100,14 @@ public class RenderEvents {
         if (isLookingAtWaypoint(mainCamera, waypointPos)) {
             MutableComponent name;
             if (CoordinateHUD.CLIENT_CONFIG.showWaypointDistance.get()) {
-                name = Component.translatable("message.coordinatehud.waypoint_name_distance", waypoint.getName(), (int) mainCamera.position().distanceTo(waypoint.getPos().getCenter()));
+                name = Component.translatable("message.coordinatehud.waypoint_name_distance", waypoint.getName(), (int) mainCamera.position().distanceTo(Vec3.atCenterOf(waypoint.getPos())));
             } else {
                 name = Component.translatable("message.coordinatehud.waypoint_name", waypoint.getName());
             }
             name.withStyle(ChatFormatting.WHITE);
 
-            storage.submitText(stack, offsetX, offsetY, name.getVisualOrderText(), false, Font.DisplayMode.SEE_THROUGH, LightCoordsUtil.FULL_BRIGHT, 0xFFFFFFFF, 0x00000000, 0x00000000);
-            storage.submitText(stack, offsetX, offsetY, name.getVisualOrderText(), false, Font.DisplayMode.NORMAL, LightCoordsUtil.FULL_BRIGHT, 0xFFFFFFFF, 0x00000000, 0x00000000);
+            collector.submitText(stack, offsetX, offsetY, name.getVisualOrderText(), false, Font.DisplayMode.SEE_THROUGH, LightCoordsUtil.FULL_BRIGHT, 0xFFFFFFFF, 0x00000000, 0x00000000);
+            collector.submitText(stack, offsetX, offsetY, name.getVisualOrderText(), false, Font.DisplayMode.NORMAL, LightCoordsUtil.FULL_BRIGHT, 0xFFFFFFFF, 0x00000000, 0x00000000);
         }
 
         stack.popPose();

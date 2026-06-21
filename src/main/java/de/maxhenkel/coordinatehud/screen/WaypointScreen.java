@@ -153,7 +153,7 @@ public class WaypointScreen extends Screen {
         if (parent instanceof UpdatableScreen updatableScreen) {
             updatableScreen.update();
         }
-        minecraft.setScreen(parent);
+        minecraft.gui.setScreen(parent);
     }
 
     private void updateWaypoint() {

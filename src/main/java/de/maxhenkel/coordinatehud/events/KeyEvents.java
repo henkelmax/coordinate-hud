@@ -33,10 +33,10 @@ public class KeyEvents {
             CoordinateHUD.CLIENT_CONFIG.hideHud.set(!CoordinateHUD.CLIENT_CONFIG.hideHud.get()).save();
         }
         if (WAYPOINTS.consumeClick()) {
-            mc.setScreen(new WaypointsScreen(null));
+            mc.gui.setScreen(new WaypointsScreen(null));
         }
         if (CREATE_WAYPOINT.consumeClick()) {
-            mc.setScreen(new WaypointScreen(null, null));
+            mc.gui.setScreen(new WaypointScreen(null, null));
         }
     }
 }

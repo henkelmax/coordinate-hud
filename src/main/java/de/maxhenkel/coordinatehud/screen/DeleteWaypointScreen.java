@@ -65,7 +65,7 @@ public class DeleteWaypointScreen extends Screen {
         if (parent instanceof UpdatableScreen updatableScreen) {
             updatableScreen.update();
         }
-        minecraft.setScreen(parent);
+        minecraft.gui.setScreen(parent);
     }
 
 }
